@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
-:root{--navy:#2e3170;--line:#cfd5e6;--bg:#f3f4f8;--mut:#666c8c;--err:#b3261e;--ok:#157f3b}
+:root{--ac2:#4a4fa8;--tint:#eef0f9;--navy:#2e3170;--line:#cfd5e6;--bg:#f3f4f8;--mut:#666c8c;--err:#b3261e;--ok:#157f3b}
 *{box-sizing:border-box}
 body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:#1d2240}
 header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
@@ -37,6 +37,7 @@ button:disabled{opacity:.5}
 #msg ul{margin:4px 0 0 18px;padding:0}
 .hint{font-size:12px;color:var(--mut);margin-top:6px}
 details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
+.swr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.swr input[type=color]{width:44px;height:32px;padding:2px}
 .tabs{display:flex;gap:6px;margin-bottom:14px}
 .tb{background:#fff;color:var(--navy);border:1px solid var(--line)}.tb.on{background:var(--navy);color:#fff}
 .rm{background:none;color:var(--err);font-size:20px;padding:2px 8px}
@@ -44,29 +45,29 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 .rv td{padding:7px 10px;border-bottom:1px solid var(--line)}.rv td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
 .rv tr.k td{background:#eef0f9}
 .steps{margin:10px 0 0 18px;padding:0;line-height:1.7}
-#qsheet{width:794px;min-height:700px;background:#fff;margin:0 auto;color:#1d2240;font-size:13px}
-#qsheet .qh{background:linear-gradient(120deg,#2e3170,#4a4fa8);color:#fff;padding:30px 36px;display:flex;justify-content:space-between;align-items:center}
+#qsheet{width:794px;min-height:700px;background:#fff;margin:0 auto;color:var(--txt,#1d2240);font-family:var(--ff,Arial,sans-serif);font-size:13px}
+#qsheet .qh{background:linear-gradient(120deg,var(--navy),var(--ac2));color:#fff;padding:30px 36px;display:flex;justify-content:space-between;align-items:center}
 #qsheet .qh h3{margin:0;font-size:34px;letter-spacing:4px}#qsheet .qh p{margin:4px 0 0;opacity:.85}
 #qsheet .qh img{height:56px;background:#fff;padding:4px;border-radius:6px}
-#qsheet .ac{height:5px;background:#c9a227}#qsheet .qb{padding:26px 36px}
+#qsheet .ac{height:5px;background:var(--gold,#c9a227)}#qsheet .qb{padding:26px 36px}
 #qsheet .m{display:flex;justify-content:space-between;gap:20px;margin-bottom:22px;line-height:1.5}
 #qsheet .m small{display:block;color:#666c8c;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
-#qsheet th{background:#eef0f9;color:#2e3170;text-align:left;padding:10px;font-size:11px;letter-spacing:1px}
+#qsheet th{background:var(--tint);color:var(--navy);text-align:left;padding:10px;font-size:11px;letter-spacing:1px}
 #qsheet td{padding:14px 10px;border-bottom:1px solid #e2e6f1}#qsheet .r{text-align:right}
 #qsheet .tt td{border:0;padding:6px 10px}
-#qsheet .gt td{background:#2e3170;color:#fff;font-size:17px;font-weight:bold;padding:12px 10px;border:0}
-#qsheet .nt{margin-top:22px;padding:12px 14px;border-left:4px solid #c9a227;background:#faf7ea;white-space:pre-wrap}
+#qsheet .gt td{background:var(--navy);color:#fff;font-size:17px;font-weight:bold;padding:12px 10px;border:0}
+#qsheet .nt{margin-top:22px;padding:12px 14px;border-left:4px solid var(--gold,#c9a227);background:#faf7ea;white-space:pre-wrap}
 #qsheet .ft{margin-top:30px;padding:16px 36px;background:#f3f4f8;font-size:12px;color:#666c8c;display:flex;justify-content:space-between}
 /* ---- the invoice sheet (mirrors Invoice_template!B2:G35) ---- */
 .sw{overflow-x:auto;background:#e4e7f1;padding:14px;border-radius:8px}
-#sheet{width:794px;min-height:620px;background:#fff;border:1.5px solid #000;padding:0 0 18px;margin:0 auto;color:#000;font-size:12px}
-#sheet .t{height:76px;border-bottom:1.5px solid #000;text-align:center;font:bold 30px/76px Arial;color:var(--navy);position:relative}
+#sheet{width:794px;min-height:620px;background:#fff;border:1.5px solid #000;padding:0 0 18px;margin:0 auto;color:var(--txt,#111);font-family:var(--ff,Arial,Helvetica,sans-serif);font-size:12px}
+#sheet .t{height:76px;border-bottom:1.5px solid #000;text-align:center;font-weight:bold;font-size:30px;line-height:76px;color:var(--navy);position:relative}
 #sheet .t img{position:absolute;right:10px;top:8px;height:60px}
 #sheet .pr{display:flex;justify-content:space-between;margin:22px 0 0}
 #sheet .bx{width:46%;border:1.5px solid #000}
 #sheet .bx div{height:20px;line-height:19px;padding:0 7px;border-bottom:1px solid #000;font-style:italic;white-space:nowrap;overflow:hidden}
 #sheet .bx div:last-child{border-bottom:0}
-#sheet .bx .h{font:bold 12px/19px Arial;color:var(--navy)}
+#sheet .bx .h{font-weight:bold;font-size:12px;line-height:19px;font-style:normal;color:var(--navy)}
 #sheet table.k{width:auto;margin-top:16px}
 #sheet table.k td,#sheet table.k th{border:1.5px solid #000;height:20px;padding:0 10px;text-align:center}
 #sheet th{color:var(--navy);font-weight:bold}
@@ -78,6 +79,82 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 #sheet .ln tr.tot td:first-child{text-align:right}
 #sheet .pad{margin:0 7px}
 #sheet .note{font-size:10px;font-style:italic;color:#555;margin:6px 0 0}
+
+#sheet.d2,#sheet.d3{border:0!important;padding:0!important}
+#sheet.d1 .t{box-shadow:inset 0 -4px 0 var(--gold,#c9a227)}
+#sheet .m2h{background:var(--navy);color:#fff;padding:30px 36px;display:flex;justify-content:space-between;align-items:center}
+#sheet .m2h img{height:58px;background:#fff;padding:4px;border-radius:6px;margin-right:12px;vertical-align:middle}
+#sheet .m2h b{font-size:18px;vertical-align:middle}
+#sheet .m2h h1{margin:0;font-size:38px;letter-spacing:4px;text-align:right}
+#sheet .m2h span{display:block;text-align:right;opacity:.85;margin-top:4px}
+#sheet .m2g{height:6px;background:var(--gold)}
+#sheet .m2b{padding:26px 36px}
+#sheet .m2c2{display:flex;gap:18px}
+#sheet .m2card{flex:1;background:var(--tint);border-radius:10px;padding:14px 16px;line-height:1.55}
+#sheet .m2card b{display:block;color:var(--navy);font-size:11px;letter-spacing:1.5px;margin-bottom:6px}
+#sheet .m2m{display:flex;gap:12px;margin:18px 0}
+#sheet .m2m div{flex:1;border:1px solid var(--tint);border-bottom:3px solid var(--gold);border-radius:8px;padding:10px 12px;font-weight:bold}
+#sheet .m2m small,#sheet .m2f small{display:block;color:#7a7f99;font-size:10px;letter-spacing:1px;margin-bottom:3px;font-weight:normal}
+#sheet .m2t{width:100%}
+#sheet .m2t th{background:var(--navy);color:#fff;font-size:10.5px;padding:10px 8px;text-align:right}
+#sheet .m2t th:first-child,#sheet .m2t td:first-child{text-align:left}
+#sheet .m2t td{padding:11px 8px;text-align:right;border-bottom:1px solid #e6e8f0;white-space:nowrap}
+#sheet .m2t td:first-child{white-space:normal}
+#sheet .m2t tr:nth-child(even) td{background:#f8f9fc}
+#sheet .m2t .m2s td{background:var(--tint);font-weight:bold;border-top:2px solid var(--gold)}
+#sheet .m2due{margin:16px 0 0 auto;width:300px;background:var(--navy);color:#fff;border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-left:6px solid var(--gold)}
+#sheet .m2due b{font-size:22px}
+#sheet .m2f{margin-top:24px;display:flex;gap:30px;align-items:flex-end}
+#sheet .m2f p{margin:0;font-size:10px;font-style:italic;color:#666;flex:1;text-align:right}
+#sheet .e3h{text-align:center;padding:36px 36px 8px}
+#sheet .e3h img{height:60px;display:block;margin:0 auto 10px}
+#sheet .e3h h1{margin:0;font-weight:normal;font-size:40px;letter-spacing:12px;text-transform:uppercase;color:var(--navy)}
+#sheet .e3r{height:4px;width:140px;margin:14px auto;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+#sheet .e3h p{margin:0;color:#666;letter-spacing:2px}
+#sheet .e3b{padding:22px 48px 30px}
+#sheet .e3p{display:flex;justify-content:space-between;gap:30px;line-height:1.6}
+#sheet .e3c small,#sheet .e3m small,#sheet .e3f small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+#sheet .e3m{display:flex;margin:22px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+#sheet .e3m div{flex:1;padding:12px 0;text-align:center;border-right:1px solid #ddd}
+#sheet .e3m div:last-child{border:0}
+#sheet .e3t{width:100%}
+#sheet .e3t th{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy);text-align:right;padding:8px 6px;border-bottom:2px solid var(--gold)}
+#sheet .e3t th:first-child,#sheet .e3t td:first-child{text-align:left}
+#sheet .e3t td{padding:12px 6px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}
+#sheet .e3t td:first-child{white-space:normal}
+#sheet .e3tot{margin:18px 0 0 auto;width:310px}
+#sheet .e3tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee}
+#sheet .e3tot .g{border:0;border-top:2px solid var(--gold);margin-top:6px;padding-top:10px;font-size:18px;color:var(--navy);font-weight:bold}
+#sheet .e3f{margin-top:28px;line-height:1.6}
+#sheet .e3f p{text-align:center;margin:26px 0 0;font-style:italic;color:#666}
+
+#qsheet .q2w{display:flex;min-height:780px}
+#qsheet .q2s{width:250px;background:var(--navy);color:#fff;padding:34px 24px;line-height:1.5}
+#qsheet .q2s img{max-width:100%;max-height:70px;background:#fff;padding:5px;border-radius:6px;margin-bottom:14px}
+#qsheet .q2s h4{margin:0 0 12px;font-size:17px}
+#qsheet .q2l{height:4px;width:50px;background:var(--gold);margin:12px 0 22px}
+#qsheet .q2s small{display:block;color:var(--gold);letter-spacing:2px;font-size:10px;margin-top:14px}
+#qsheet .q2s p{margin:3px 0}
+#qsheet .q2m{flex:1;padding:34px}
+#qsheet .q2m h2{margin:0 0 22px;font-size:32px;letter-spacing:5px;color:var(--navy)}
+#qsheet .qt{width:100%}
+#qsheet .qt th{background:var(--tint);color:var(--navy)}
+#qsheet.d2 .qt th{background:none;border-bottom:2px solid var(--gold)}
+#qsheet .qtot{margin:16px 0 0 auto;width:300px}
+#qsheet .qtot div{display:flex;justify-content:space-between;padding:6px 10px}
+#qsheet .qtot .g{background:var(--navy);color:#fff;font-size:17px;font-weight:bold;border-radius:6px;margin-top:6px;border-left:6px solid var(--gold);padding:12px 14px}
+#qsheet .q3h{text-align:center;padding:36px 36px 6px}
+#qsheet .q3h img{height:60px;display:block;margin:0 auto 10px}
+#qsheet .q3h h1{margin:0;font-weight:normal;font-size:38px;letter-spacing:12px;text-transform:uppercase;color:var(--navy)}
+#qsheet .q3h p{margin:0;color:#666;letter-spacing:2px}
+#qsheet .q3b{padding:20px 48px 30px}
+#qsheet .q3p{display:flex;justify-content:space-between;gap:24px;line-height:1.6;margin-bottom:22px}
+#qsheet .q3p small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+#qsheet.d3 .qt th{background:none;border-bottom:2px solid var(--gold);letter-spacing:1.5px}
+#qsheet.d3 .qt td{border-bottom:1px solid #eee}
+#qsheet.d3 .qtot .g{background:none;color:var(--navy);border:0;border-top:2px solid var(--gold);border-radius:0}
+#qsheet .q3s{margin-top:44px;width:230px;border-top:1px solid #999;padding-top:6px;color:#666;font-size:11px}
+#qsheet .q3t{text-align:center;margin-top:26px;font-style:italic;color:#666}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body *{visibility:hidden}#sheet,#sheet *{visibility:visible}.sw{padding:0;background:none}#sheet{position:absolute;left:0;top:0;margin:0}}
 </style>
 </head>
@@ -86,14 +163,21 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <button class="s" id="dlReg" type="button">Download invoice register (Excel)</button></header>
 <main>
 <nav class="tabs"><button class="tb on" data-t="inv" type="button">Invoice</button><button class="tb" data-t="rev" type="button">Reverse calculator</button><button class="tb" data-t="quo" type="button">Quote (pre-invoice)</button></nav>
+<section style="padding:10px 16px"><details><summary>Design and colour of your invoice and quote</summary>
+<div class="g" style="margin-top:10px"><div><label>Design</label><select id="th_d"><option value="d1">Classic</option><option value="d2">Modern</option><option value="d3">Elegant</option></select></div>
+<div><label>Accent (lines and highlights)</label><select id="th_a"><option value="gold">Gold</option><option value="silver">Silver</option><option value="same">Same as main colour</option></select></div>
+<div><label>Font type</label><select id="th_f"><option>Arial</option><option>Verdana</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Palatino</option></select></div></div>
+<div style="margin-top:14px"><label>Main colour (headings, bands and tables)</label><div class="swr"><span id="th_sw" class="swr"></span><input type="color" id="th_c" title="Pick any colour"></div></div>
+<div style="margin-top:14px"><label>Text colour (the writing on the document)</label><div class="swr"><span id="th_tsw" class="swr"></span><input type="color" id="th_t" title="Pick any colour"></div></div>
+<p class="hint">Your choices are remembered and apply to both the invoice and the quote, including the PDF and image you download. The ringed colour is the one in use.</p></details></section>
 <div id="msg" role="alert"></div>
 <div id="tab-inv">
 
-<section><details><summary>Seller details (saved in this browser)</summary><div class="g" style="margin-top:10px">
+<section><details id="s_det"><summary>Seller details: fill in once, we remember them (saved in this browser)</summary><div class="g" style="margin-top:10px">
 <div><label>Business name</label><input id="s_name"></div><div><label>Tax ID</label><input id="s_tax"></div>
 <div><label>Address</label><input id="s_addr"></div><div><label>State</label><select id="s_state"></select></div>
 <div><label>LGA</label><select id="s_lga"></select></div><div><label>Phone</label><input id="s_phone"></div>
-<div><label>Logo (optional)</label><input id="s_logo" type="file" accept="image/*"></div></div></details></section>
+<div><label>Logo (optional)</label><input id="s_logo" type="file" accept="image/*"><button class="s" id="s_logo_rm" type="button" style="margin-top:6px;padding:6px 10px">Remove logo</button></div></div></details></section>
 
 <section><h2>Buyer</h2><div class="g">
 <div><label>Name *</label><input id="b_name"></div><div><label>Tax ID</label><input id="b_tax"></div>
@@ -114,7 +198,8 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <div class="b" style="margin-bottom:14px">
 <button class="p" id="post" type="button">Post invoice: download PDF and add to register</button>
 <button class="s" id="pdf" type="button">Download PDF only</button>
-<button class="s" id="print" type="button">Print</button></div>
+<button class="s" id="img" type="button">Download image (PNG)</button><button class="s" id="print" type="button">Print</button>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="also_img" checked style="width:auto"> Also download an image when posting</label></div>
 
 <h2 style="margin:6px 0 8px">Invoice preview</h2>
 <div class="sw"><div id="sheet"></div></div>
@@ -140,6 +225,9 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <p class="hint" id="ch_x"></p><div class="g" id="ch_f" style="margin-top:8px"></div>
 <div class="g" id="ch_n" style="margin-top:8px"><div><label>Name this cost line</label><input id="ch_nm" maxlength="60"></div></div>
 <p style="margin:12px 0 0" id="ch_r"></p><div class="b" style="margin-top:10px"><button class="s" id="ch_add" type="button" disabled>Add to my costs below</button></div></section>
+<section><h2>Saved costings</h2><div class="g"><div><label>Reuse a saved costing</label><select id="qs_sel"></select></div>
+<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><button class="s" id="qs_save" type="button">Save this costing</button><button class="s" id="qs_del" type="button">Delete saved</button><button class="s" id="qs_new" type="button">Start a new quote</button></div></div>
+<p class="hint">Everything you type here is remembered automatically. Save a costing under the item's name to reuse it for other customers. You can edit anything after loading it.</p></section>
 <section><h2>1. Your costs</h2><div class="w"><table class="li"><thead><tr><th>COST ELEMENT</th><th>HOW IT BEHAVES</th><th>AMOUNT (₦)</th><th></th></tr></thead><tbody id="q_rows"></tbody></table></div>
 <p class="hint"><b>Variable</b> = the cost of each unit (grows with quantity). <b>Fixed</b> = a one-off total for the whole order (spread across the units).</p><div class="b"><button class="s" id="q_add" type="button">+ Add cost</button></div></section>
 <section><h2>2. Allow for the unexpected, then set your profit</h2><div class="g">
@@ -208,24 +296,15 @@ function render(){
   for(let i=0;i<Math.max(5,L.length);i++){const l=L[i];if(l&&l.ok){for(const k in T)T[k]+=l[k]==null?0:l[k];
       rowsHtml.push(`<tr><td>${esc(l.desc)}</td><td>${fmt(l.amount)}</td><td>${fmt(l.disc)}</td><td>${fmt(l.cons)}</td><td>${fmt(l.vat)}</td><td>${fmt(l.total)}</td></tr>`)}
     else rowsHtml.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>')}
-  const s=seller(),iso=$('issue').value,dt=iso?new Date(iso+'T00:00:00'):null;
-  const party=(h,a)=>`<div class="bx"><div class="h">${h}</div>${a.map(x=>`<div>${esc(x)}&nbsp;</div>`).join('')}</div>`;
-  $('sheet').innerHTML=`<div class="t">INVOICE${logo?`<img src="${logo}" alt="">`:''}</div>
-  <div class="pad"><div class="pr">${party('SELLER DETAILS:',[s.name,s.tax?'Tax ID: '+s.tax:'',s.addr,s.state.replace(/_/g,' '),s.lga,s.phone?'Tel: '+s.phone:''])}
-  ${party('BUYER DETAILS:',[$('b_name').value,$('b_tax').value?'Tax ID: '+$('b_tax').value:'',$('b_addr').value,$('b_state').value.replace(/_/g,' '),$('b_lga').value,$('b_phone').value?'Tel: '+$('b_phone').value:''])}</div>
-  <table class="k"><tr><th>Issue Date</th><th>Day</th><th>Month</th><th>Year</th></tr><tr><td>${esc(dmy(iso))}</td><td>${dt?dt.getDate():''}</td><td>${dt?dt.toLocaleString('en-GB',{month:'long'}):''}</td><td>${dt?dt.getFullYear():''}</td></tr></table>
-  <table class="k"><tr><th style="text-align:left;width:230px">Invoice Reference Number</th></tr><tr><td style="text-align:left">${esc($('ref').value)}&nbsp;</td></tr></table></div>
-  <table class="ln" style="margin-top:22px"><tr><th style="width:32%">DESCRIPTION</th><th>AMOUNT</th><th>TRADE DISCOUNT</th><th>CONSIDERATION</th><th>VAT</th><th>TOTAL DUE</th></tr>${rowsHtml.join('')}
-  <tr class="tot"><td>Total</td><td>${fmt(T.amount)}</td><td>${fmt(T.disc)}</td><td>${fmt(T.cons)}</td><td>${fmt(T.vat)}</td><td>${fmt(T.total)}</td></tr></table>
-  <div class="pad"><p class="note">All amounts are in Nigerian Naira (${N}). VAT is charged at 7.5% on the consideration of VATable items only.</p>
-  <div class="pr" style="margin-top:18px"><table class="k" style="margin:0;width:46%"><tr><th>PAYMENT TERMS</th></tr><tr><td style="text-align:left">${esc($('terms').value)}&nbsp;</td></tr></table>
-  <table class="k" style="margin:0;width:46%"><tr><th>NET (DAYS)</th><th>DUE Date</th></tr><tr><td>${esc($('net').value)}&nbsp;</td><td>${esc(dmy(due))}&nbsp;</td></tr></table></div></div>`;
+  const D={s:seller(),b:{name:$('b_name').value,tax:$('b_tax').value,addr:$('b_addr').value,state:$('b_state').value,lga:$('b_lga').value,phone:$('b_phone').value},iso:$('issue').value,ref:$('ref').value,terms:$('terms').value,net:$('net').value,due,T,
+    rows:L.filter(l=>l&&l.ok).map(l=>({desc:l.desc,amount:l.amount,disc:l.disc,cons:l.cons,vat:l.vat,total:l.total}))};
+  $('sheet').innerHTML=({d1:inv1,d2:inv2,d3:inv3}[DZ()])(D);
   return{L,T,due};
 }
 
 function msg(kind,html){const m=$('msg');m.className=kind;m.innerHTML=html;scrollTo({top:0,behavior:'smooth'})}
 function validate(){
-  const e=[],{L}=render();
+  const e=[],{L}=render();if(!seller().name.trim())e.push('Enter your business name under Seller details.');
   if(!$('b_name').value.trim())e.push('Buyer name is required.');
   if(!$('ref').value.trim())e.push('Invoice reference number is required.');
   if(!$('issue').value)e.push('Issue date is required.');
@@ -235,11 +314,11 @@ function validate(){
   return e}
 const errs=e=>'<b>Please fix:</b><ul>'+e.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 
-async function makePdf(){
-  const c=await html2canvas($('sheet'),{scale:2,backgroundColor:'#fff'});
+async function makePdf(kind){
+  const c=await html2canvas($('sheet'),{scale:2,backgroundColor:'#fff'}),base=($('ref').value.trim().replace(/[^\w.-]+/g,'_')||'invoice');
+  if(kind==='img'){await new Promise(r=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'.png';a.click();r()}));return}
   const {jsPDF}=window.jspdf,pdf=new jsPDF('p','mm','a4');let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}
-  pdf.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);
-  pdf.save(($('ref').value.trim().replace(/[^\w.-]+/g,'_')||'invoice')+'.pdf')}
+  pdf.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);pdf.save(base+'.pdf')}
 
 function nextRef(){const y=new Date().getFullYear(),p=`INV-${y}-`,n=store.get(KEY,[]).map(r=>r[10]).filter(r=>r&&r.startsWith(p)).map(r=>parseInt(r.slice(p.length),10)||0);return p+String(Math.max(0,...n)+1).padStart(3,'0')}
 function resetForm(){['b_name','b_tax','b_addr','b_phone','terms','net'].forEach(i=>$(i).value='');stateOpts($('b_state'));lgaOpts($('b_lga'),'');
@@ -270,7 +349,7 @@ $('post').onclick=async()=>{
   $('post').disabled=true;
   try{
     const {L,T,due}=render(),b={name:$('b_name').value.trim(),tax:$('b_tax').value.trim(),state:$('b_state').value,lga:$('b_lga').value,phone:$('b_phone').value.trim()};
-    await makePdf();
+    await makePdf();if($('also_img').checked)await makePdf('img');
     const reg=store.get(KEY,[]);
     L.forEach(l=>reg.push([b.name,b.tax,l.product,+l.code,l.desc,b.state,b.lga,l.cons,b.phone,$('issue').value,ref,due||null,l.q,l.u,l.amount,l.disc,CN[l.code],l.trx||null,l.vat,l.total]));
     store.set(KEY,reg);
@@ -278,11 +357,12 @@ $('post').onclick=async()=>{
     resetForm();
   }catch(x){msg('err',errs(['Could not create the PDF: '+x.message]))}finally{$('post').disabled=false}};
 $('pdf').onclick=async()=>{const e=validate();if(e.length)return msg('err',errs(e));try{await makePdf()}catch(x){msg('err',errs([x.message]))}};
+$('img').onclick=async()=>{const e=validate();if(e.length)return msg('err',errs(e));try{await makePdf('img')}catch(x){msg('err',errs([x.message]))}};
 $('print').onclick=()=>{const e=validate();if(e.length)return msg('err',errs(e));print()};
 $('dlReg').onclick=()=>downloadRegister().catch(x=>msg('err',errs([x.message])));
 
 document.addEventListener('input',e=>{if(e.target.id.startsWith('s_')&&e.target.id!=='s_logo')store.set(SKEY,seller());render()});
-document.addEventListener('change',render);
+document.addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('s_')&&e.target.id!=='s_logo')store.set(SKEY,seller());render()});
 $('b_state').onchange=()=>{lgaOpts($('b_lga'),$('b_state').value);render()};
 $('s_state').onchange=()=>{lgaOpts($('s_lga'),$('s_state').value);store.set(SKEY,seller());render()};
 $('s_logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;store.set('inv_logo',logo);render();quote()};r.readAsDataURL(f)};
@@ -325,6 +405,7 @@ function qRow(n,k,a){const tr=document.createElement('tr');tr.innerHTML=`<td><in
   tr.querySelector('.qt').value=k||'v';tr.querySelector('.rm').onclick=()=>{tr.remove();quote()};$('q_rows').appendChild(tr)}
 function qLoad(){$('q_rows').innerHTML='';QD[$('q_kind').value].forEach(r=>qRow(r[0],r[1]));quote()}
 function quote(){
+  if(qReady)store.set('inv_qdraft',qState());
   const mkOn=document.querySelector('input[name=q_m]:checked').value==='mk';$('q_mkw').hidden=!mkOn;$('q_mgw').hidden=mkOn;
   const g=i=>parseFloat($(i).value)||0,qty=g('q_qty'),w=g('q_waste')/100,risk=g('q_risk')/100,mk=g('q_mk')/100,mg=g('q_mg')/100,disc=g('q_disc')/100,el=$('q_res');
   let v=0,f=0;document.querySelectorAll('#q_rows tr').forEach(tr=>{const a=parseFloat(tr.querySelector('.qa').value)||0;tr.querySelector('.qt').value==='v'?v+=a:f+=a});
@@ -341,17 +422,11 @@ function quote(){
   Q={item:$('q_item').value.trim(),qty,unit,sub,vat,total,code,u:U()};qSheet();
   ['q_pdf','q_img','q_inv'].forEach(i=>$(i).disabled=false)}
 function qSheet(){
-  const s=seller(),d=new Date(),vd=new Date(d.getTime()+(parseInt($('q_valid').value,10)||14)*864e5),iso=x=>x.toISOString().slice(0,10),q=Q||{item:'',qty:0,unit:0,sub:0,vat:0,total:0,code:$('q_code').value,u:U()};
-  const vl=q.code==='0'?'VAT (7.5%)':q.code==='1'?'VAT (exempt)':'VAT (zero-rated)',n=$('q_notes').value;
-  $('qsheet').innerHTML=`<div class="qh"><div><h3>QUOTATION</h3><p>${esc($('q_ref').value)}</p></div>${logo?`<img src="${logo}" alt="">`:`<div style="font-weight:bold;font-size:16px;text-align:right">${esc(s.name)}</div>`}</div><div class="ac"></div>
-  <div class="qb"><div class="m"><div><small>Prepared for</small><b style="font-size:16px">${esc($('q_cust').value)||'Customer name'}</b></div><div><small>From</small><b>${esc(s.name)}</b><br>${esc(s.addr)}${s.addr?', ':''}${esc(s.state.replace(/_/g,' '))}<br>${esc(s.phone)}</div>
-  <div style="text-align:right"><small>Date</small>${esc(dmy(iso(d)))}<br><small style="margin-top:8px">Valid until</small>${esc(dmy(iso(vd)))}</div></div>
-  <table><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr><tr><td>${esc(q.item)||'Item or service'}</td><td class="r">${q.qty} ${esc(q.u)}</td><td class="r">${fmt(q.unit)} / ${esc(q.u)}</td><td class="r">${fmt(q.sub)}</td></tr>
-  <tr class="tt"><td colspan="2"></td><td class="r">Subtotal</td><td class="r">${fmt(q.sub)}</td></tr><tr class="tt"><td colspan="2"></td><td class="r">${vl}</td><td class="r">${fmt(q.vat)}</td></tr><tr class="gt"><td colspan="2"></td><td class="r">TOTAL</td><td class="r">${fmt(q.total)}</td></tr></table>
-  ${n?`<div class="nt">${esc(n)}</div>`:''}<p style="margin-top:22px;color:#666c8c">Thank you for the opportunity to work with you. This quote is valid until the date above. Prices are in Nigerian Naira (${N}).</p></div>
-  <div class="ft"><span>${esc(s.name)}</span><span>${esc(s.phone)}</span></div>`}
+  const d=new Date(),vd=new Date(d.getTime()+(parseInt($('q_valid').value,10)||14)*864e5),iso=x=>x.toISOString().slice(0,10),q=Q||{item:'',qty:0,unit:0,sub:0,vat:0,total:0,code:$('q_code').value,u:U()};
+  const D={s:seller(),q,cust:$('q_cust').value,ref:$('q_ref').value,d:dmy(iso(d)),v:dmy(iso(vd)),vl:q.code==='0'?'VAT (7.5%)':q.code==='1'?'VAT (exempt)':'VAT (zero-rated)',n:$('q_notes').value};
+  $('qsheet').innerHTML=({d1:q1,d2:q2,d3:q3}[DZ()])(D)}
 async function qOut(kind){
-  if(!Q||!$('q_item').value.trim()||!$('q_cust').value.trim())return msg('err',errs(['Enter the item name and the customer name first.']));
+  if(!Q||!$('q_item').value.trim()||!$('q_cust').value.trim()||!seller().name.trim())return msg('err',errs(['Enter the item name, the customer name and your business name (under Seller details) first.']));
   try{const c=await html2canvas($('qsheet'),{scale:2,backgroundColor:'#fff'}),base=($('q_ref').value||'quote').replace(/[^\w.-]+/g,'_');
     if(kind==='img')c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'.png';a.click()});
     else{const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);p.save(base+'.pdf')}
@@ -396,10 +471,84 @@ $('ch_sel').onchange=chBuild;$('ch_nm').addEventListener('input',chCalc);['input
 $('ch_add').onclick=()=>{const h=CH[$('ch_sel').value];chL.forEach(i=>{const tr=[...document.querySelectorAll('#q_rows tr')].find(r=>r.querySelector('.qn').value.trim().toLowerCase()===i.name.toLowerCase()&&!r.querySelector('.qa').value);if(tr){tr.querySelector('.qa').value=i.per;tr.querySelector('.qt').value=h.k}else qRow(i.name,h.k,i.per)});quote();$('ch_r').innerHTML+=' ✔ Added to your costs below.'};
 chBuild();
 qLoad();
+const QDRAFT=store.get('inv_qdraft',null);var qReady=false;
+const QF=['q_kind','q_item','q_unit','q_unit2','q_qty','q_waste','q_risk','q_mk','q_mg','q_disc','q_code','q_valid','q_notes','q_cust'];
+const QDEF={q_kind:'Product',q_item:'',q_unit:'unit',q_unit2:'',q_qty:'1',q_waste:'0',q_risk:'0',q_mk:'30',q_mg:'25',q_disc:'0',q_code:'0',q_valid:'14',q_notes:'',q_cust:''};
+function qState(){return{f:Object.fromEntries(QF.map(i=>[i,$(i).value])),m:document.querySelector('input[name=q_m]:checked').value,r:[...document.querySelectorAll('#q_rows tr')].map(tr=>[tr.querySelector('.qn').value,tr.querySelector('.qt').value,tr.querySelector('.qa').value])}}
+function qApply(s){QF.forEach(i=>{if(s.f[i]!==undefined)$(i).value=s.f[i]});document.querySelector(`input[name=q_m][value=${s.m==='mg'?'mg':'mk'}]`).checked=true;$('q_unit2').hidden=$('q_unit').value!=='Other…';
+  $('q_rows').innerHTML='';(s.r.length?s.r:[['','v','']]).forEach(r=>qRow(r[0],r[1],r[2]));chBuild();quote()}
+const QS=()=>store.get('inv_qsaved',{});
+function savedList(sel){$('qs_sel').innerHTML='<option value="">choose a saved costing</option>'+Object.keys(QS()).map(n=>`<option>${esc(n)}</option>`).join('');if(sel)$('qs_sel').value=sel}
+$('qs_save').onclick=()=>{const n=$('q_item').value.trim();if(!n)return msg('err',errs(['Enter the item or service name first. The costing is saved under that name.']));
+  const o=QS(),s=qState();delete s.f.q_cust;o[n]=s;store.set('inv_qsaved',o);savedList(n);msg('ok','Costing saved as <b>'+esc(n)+'</b>. Choose it from the list next time.')};
+$('qs_sel').onchange=()=>{const s=QS()[$('qs_sel').value];if(!s)return;s.f.q_cust=$('q_cust').value;qApply(s)};
+$('qs_del').onclick=()=>{const n=$('qs_sel').value;if(!n||!confirm('Delete the saved costing "'+n+'"?'))return;const o=QS();delete o[n];store.set('inv_qsaved',o);savedList()};
+$('qs_new').onclick=()=>{if(!confirm('Clear this quote and start a new one?'))return;QF.forEach(i=>$(i).value=QDEF[i]);document.querySelector('input[name=q_m][value=mk]').checked=true;$('q_unit2').hidden=true;qLoad();chBuild()};
+$('s_logo_rm').onclick=()=>{logo=null;store.set('inv_logo',null);$('s_logo').value='';render();quote()};
+const SW=['#2e3170','#0b6e4f','#0f766e','#b3261e','#6d28d9','#c2410c','#1d4ed8','#111827','#b8860b'];
+function mix(h,p){const n=parseInt(h.slice(1),16),m=c=>Math.round(c+(255-c)*p).toString(16).padStart(2,'0');return '#'+m(n>>16)+m(n>>8&255)+m(n&255)}
+function theme(){['sheet','qsheet'].forEach(id=>{const e=$(id),s=e.style;e.className=TH.d;s.setProperty('--navy',TH.c);s.setProperty('--ac2',mix(TH.c,.25));s.setProperty('--tint',mix(TH.c,.9));s.setProperty('--gold',TH.a==='same'?TH.c:ACC[TH.a]);s.setProperty('--txt',TH.t);s.setProperty('--ff',FF[TH.f])});$('th_d').value=TH.d;$('th_c').value=TH.c;$('th_a').value=TH.a;$('th_f').value=TH.f;$('th_t').value=TH.t;document.querySelectorAll('#th_sw button,#th_tsw button').forEach(b=>{const on=b.dataset.c.toLowerCase()===(b.parentElement.id==='th_sw'?TH.c:TH.t).toLowerCase();b.style.boxShadow=on?'0 0 0 2px #fff,0 0 0 4px #2e3170':'0 0 0 1px #b9c1d9'});store.set('inv_theme',TH)}
+const TSW=['#111111','#374151','#1d2240','#14532d','#5b3a1a','#7f1d1d','#1e3a8a'];
+const swb=c=>`<button type="button" data-c="${c}" title="${c}" style="background:${c};width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9c1d9"></button>`;
+$('th_sw').innerHTML=SW.map(swb).join('');$('th_tsw').innerHTML=TSW.map(swb).join('');
+$('th_sw').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){TH.c=c;theme()}});
+$('th_tsw').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){TH.t=c;theme()}});
+$('th_c').oninput=()=>{TH.c=$('th_c').value;theme()};$('th_d').onchange=()=>{TH.d=$('th_d').value;theme();render();quote()};$('th_a').onchange=()=>{TH.a=$('th_a').value;theme()};$('th_f').onchange=()=>{TH.f=$('th_f').value;theme()};$('th_t').oninput=()=>{TH.t=$('th_t').value;theme()};
+var TH=Object.assign({d:'d1',c:'#2e3170',a:'gold',f:'Arial',t:'#111111'},store.get('inv_theme',{}));
+function DZ(){return (typeof TH==='object'&&TH&&TH.d)||'d1'}
+function PL(p){return [p.name,p.tax?'Tax ID: '+p.tax:'',p.addr,(p.state||'').replace(/_/g,' '),p.lga,p.phone?'Tel: '+p.phone:'']}
+function LG(){return logo?`<img src="${logo}" alt="">`:''}
+function RW(D){return D.rows.map(r=>`<tr><td>${esc(r.desc)}</td><td>${fmt(r.amount)}</td><td>${fmt(r.disc)}</td><td>${fmt(r.cons)}</td><td>${fmt(r.vat)}</td><td>${fmt(r.total)}</td></tr>`)}
+const NOTE=`All amounts are in Nigerian Naira (${N}). VAT is charged at 7.5% on the consideration of VATable items only.`;
+function inv1(D){
+  const party=(h,p)=>`<div class="bx"><div class="h">${h}</div>${PL(p).map(x=>`<div>${esc(x)}&nbsp;</div>`).join('')}</div>`,dt=D.iso?new Date(D.iso+'T00:00:00'):null,rows=RW(D),T=D.T;
+  while(rows.length<5)rows.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>');
+  return `<div class="t">INVOICE${LG()}</div><div class="pad"><div class="pr">${party('SELLER DETAILS:',D.s)}${party('BUYER DETAILS:',D.b)}</div>
+  <table class="k"><tr><th>Issue Date</th><th>Day</th><th>Month</th><th>Year</th></tr><tr><td>${esc(dmy(D.iso))}</td><td>${dt?dt.getDate():''}</td><td>${dt?dt.toLocaleString('en-GB',{month:'long'}):''}</td><td>${dt?dt.getFullYear():''}</td></tr></table>
+  <table class="k"><tr><th style="text-align:left;width:230px">Invoice Reference Number</th></tr><tr><td style="text-align:left">${esc(D.ref)}&nbsp;</td></tr></table></div>
+  <table class="ln" style="margin-top:22px"><tr><th style="width:32%">DESCRIPTION</th><th>AMOUNT</th><th>TRADE DISCOUNT</th><th>CONSIDERATION</th><th>VAT</th><th>TOTAL DUE</th></tr>${rows.join('')}
+  <tr class="tot"><td>Total</td><td>${fmt(T.amount)}</td><td>${fmt(T.disc)}</td><td>${fmt(T.cons)}</td><td>${fmt(T.vat)}</td><td>${fmt(T.total)}</td></tr></table>
+  <div class="pad"><p class="note">${NOTE}</p><div class="pr" style="margin-top:18px"><table class="k" style="margin:0;width:46%"><tr><th>PAYMENT TERMS</th></tr><tr><td style="text-align:left">${esc(D.terms)}&nbsp;</td></tr></table>
+  <table class="k" style="margin:0;width:46%"><tr><th>NET (DAYS)</th><th>DUE Date</th></tr><tr><td>${esc(D.net)}&nbsp;</td><td>${esc(dmy(D.due))}&nbsp;</td></tr></table></div></div>`}
+function inv2(D){
+  const card=(h,p)=>`<div class="m2card"><b>${h}</b>${PL(p).filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}</div>`,T=D.T,rows=RW(D).join('')||'<tr><td colspan="6">&nbsp;</td></tr>';
+  return `<div class="m2h"><div>${LG()}<b>${esc(D.s.name)}</b></div><div><h1>INVOICE</h1><span>${esc(D.ref)}</span></div></div><div class="m2g"></div>
+  <div class="m2b"><div class="m2c2">${card('BILLED FROM',D.s)}${card('BILLED TO',D.b)}</div>
+  <div class="m2m"><div><small>ISSUE DATE</small>${esc(dmy(D.iso))}&nbsp;</div><div><small>DUE DATE</small>${esc(dmy(D.due))}&nbsp;</div><div><small>NET (DAYS)</small>${esc(D.net)}&nbsp;</div><div><small>INVOICE NO.</small>${esc(D.ref)}&nbsp;</div></div>
+  <table class="m2t"><tr><th>DESCRIPTION</th><th>AMOUNT</th><th>TRADE DISCOUNT</th><th>CONSIDERATION</th><th>VAT</th><th>TOTAL DUE</th></tr>${rows}
+  <tr class="m2s"><td>Total</td><td>${fmt(T.amount)}</td><td>${fmt(T.disc)}</td><td>${fmt(T.cons)}</td><td>${fmt(T.vat)}</td><td>${fmt(T.total)}</td></tr></table>
+  <div class="m2due"><span>TOTAL DUE</span><b>${fmt(T.total)}</b></div>
+  <div class="m2f"><div><small>PAYMENT TERMS</small>${esc(D.terms)||'&nbsp;'}</div><p>${NOTE}</p></div></div>`}
+function inv3(D){
+  const col=(h,p)=>`<div class="e3c"><small>${h}</small>${PL(p).filter(Boolean).map((x,i)=>`<div${i?'':' style="font-weight:bold"'}>${esc(x)}</div>`).join('')}</div>`,T=D.T,rows=RW(D).join('')||'<tr><td colspan="6">&nbsp;</td></tr>';
+  return `<div class="e3h">${LG()}<h1>Invoice</h1><div class="e3r"></div><p>${esc(D.ref)}</p></div>
+  <div class="e3b"><div class="e3p">${col('From',D.s)}${col('Billed to',D.b)}</div>
+  <div class="e3m"><div><small>Issued</small>${esc(dmy(D.iso))}&nbsp;</div><div><small>Due</small>${esc(dmy(D.due))}&nbsp;</div><div><small>Net days</small>${esc(D.net)}&nbsp;</div><div><small>Reference</small>${esc(D.ref)}&nbsp;</div></div>
+  <table class="e3t"><tr><th>Description</th><th>Amount</th><th>Trade discount</th><th>Consideration</th><th>VAT</th><th>Total due</th></tr>${rows}</table>
+  <div class="e3tot"><div><span>Amount</span><span>${fmt(T.amount)}</span></div><div><span>Trade discount</span><span>${fmt(T.disc)}</span></div><div><span>Consideration</span><span>${fmt(T.cons)}</span></div><div><span>VAT</span><span>${fmt(T.vat)}</span></div><div class="g"><span>Total due</span><span>${fmt(T.total)}</span></div></div>
+  <div class="e3f"><small>Payment terms</small>${esc(D.terms)||'&nbsp;'}<p>Thank you for your business. ${NOTE}</p></div></div>`}
+function QTB(D){const q=D.q;return `<table class="qt"><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr><tr><td>${esc(q.item)||'Item or service'}</td><td class="r">${q.qty} ${esc(q.u)}</td><td class="r">${fmt(q.unit)} / ${esc(q.u)}</td><td class="r">${fmt(q.sub)}</td></tr></table>`}
+function QTO(D){const q=D.q;return `<div class="qtot"><div><span>Subtotal</span><span>${fmt(q.sub)}</span></div><div><span>${D.vl}</span><span>${fmt(q.vat)}</span></div><div class="g"><span>TOTAL</span><span>${fmt(q.total)}</span></div></div>`}
+function q1(D){const s=D.s;return `<div class="qh"><div><h3>QUOTATION</h3><p>${esc(D.ref)}</p></div>${logo?`<img src="${logo}" alt="">`:`<div style="font-weight:bold;font-size:16px;text-align:right">${esc(s.name)}</div>`}</div><div class="ac"></div>
+  <div class="qb"><div class="m"><div><small>Prepared for</small><b style="font-size:16px">${esc(D.cust)||'Customer name'}</b></div><div><small>From</small><b>${esc(s.name)}</b><br>${esc(s.addr)}${s.addr?', ':''}${esc(s.state.replace(/_/g,' '))}<br>${esc(s.phone)}</div>
+  <div style="text-align:right"><small>Date</small>${esc(D.d)}<br><small style="margin-top:8px">Valid until</small>${esc(D.v)}</div></div>
+  <table><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr><tr><td>${esc(D.q.item)||'Item or service'}</td><td class="r">${D.q.qty} ${esc(D.q.u)}</td><td class="r">${fmt(D.q.unit)} / ${esc(D.q.u)}</td><td class="r">${fmt(D.q.sub)}</td></tr>
+  <tr class="tt"><td colspan="2"></td><td class="r">Subtotal</td><td class="r">${fmt(D.q.sub)}</td></tr><tr class="tt"><td colspan="2"></td><td class="r">${D.vl}</td><td class="r">${fmt(D.q.vat)}</td></tr><tr class="gt"><td colspan="2"></td><td class="r">TOTAL</td><td class="r">${fmt(D.q.total)}</td></tr></table>
+  ${D.n?`<div class="nt">${esc(D.n)}</div>`:''}<p style="margin-top:22px;color:#666c8c">Thank you for the opportunity to work with you. This quote is valid until the date above. Prices are in Nigerian Naira (${N}).</p></div>
+  <div class="ft"><span>${esc(s.name)}</span><span>${esc(s.phone)}</span></div>`}
+function q2(D){const s=D.s;return `<div class="q2w"><div class="q2s">${LG()}<h4>${esc(s.name)}</h4><div class="q2l"></div>
+  <small>PREPARED FOR</small><p><b>${esc(D.cust)||'Customer name'}</b></p><small>REFERENCE</small><p>${esc(D.ref)}</p><small>DATE</small><p>${esc(D.d)}</p><small>VALID UNTIL</small><p>${esc(D.v)}</p>
+  <small>FROM</small><p>${PL(s).slice(1).filter(Boolean).map(esc).join('<br>')}</p></div>
+  <div class="q2m"><h2>QUOTATION</h2>${QTB(D)}${QTO(D)}${D.n?`<div class="nt">${esc(D.n)}</div>`:''}<p style="margin-top:26px;color:#666c8c">Thank you for the opportunity to work with you. This quote is valid until the date above. Prices are in Nigerian Naira (${N}).</p></div></div>`}
+function q3(D){const s=D.s;return `<div class="q3h">${LG()}<h1>Quotation</h1><div class="e3r"></div><p>${esc(D.ref)}</p></div>
+  <div class="q3b"><div class="q3p"><div><small>Prepared for</small><b>${esc(D.cust)||'Customer name'}</b></div><div><small>From</small><b>${esc(s.name)}</b><br>${PL(s).slice(2).filter(Boolean).map(esc).join('<br>')}</div><div style="text-align:right"><small>Date</small>${esc(D.d)}<small style="margin-top:10px">Valid until</small>${esc(D.v)}</div></div>
+  ${QTB(D)}${QTO(D)}${D.n?`<div class="nt">${esc(D.n)}</div>`:''}<div class="q3s">Authorised signature</div><p class="q3t">Thank you for the opportunity to work with you. Prices are in Nigerian Naira (${N}).</p></div>`}
+const FF={Arial:'Arial,Helvetica,sans-serif',Verdana:'Verdana,Geneva,sans-serif','Trebuchet MS':"'Trebuchet MS',sans-serif",Georgia:'Georgia,serif','Times New Roman':"'Times New Roman',Times,serif",Palatino:"'Palatino Linotype',Palatino,serif"};
+const ACC={gold:'#c9a227',silver:'#a7adb5'};
 (function init(){
-  const s=store.get(SKEY,{name:'Tax Savvy Pro accounting firm',tax:'123456-001',addr:'Surulere',state:'Lagos',lga:'Surulere Lagos State',phone:'02123455'});
+  const s=store.get(SKEY,{name:'',tax:'',addr:'',state:'',lga:'',phone:''});
   $('s_name').value=s.name;$('s_tax').value=s.tax;$('s_addr').value=s.addr;$('s_phone').value=s.phone;
-  stateOpts($('s_state'),s.state);lgaOpts($('s_lga'),s.state,s.lga);logo=store.get('inv_logo',null);resetForm();quote();
+  stateOpts($('s_state'),s.state);lgaOpts($('s_lga'),s.state,s.lga);logo=store.get('inv_logo',null);resetForm();quote();if(QDRAFT)qApply(QDRAFT);qReady=true;theme();savedList();if(!store.get(SKEY,null))$('s_det').open=true;
 })();
 </script>
 </body>
