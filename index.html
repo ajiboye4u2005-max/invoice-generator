@@ -38,6 +38,7 @@ button:disabled{opacity:.5}
 .hint{font-size:12px;color:var(--mut);margin-top:6px}
 details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 .swr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.swr input[type=color]{width:44px;height:32px;padding:2px}
+.chip{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:20px;padding:6px 14px}.chip.on{background:var(--navy);color:#fff}
 .tabs{display:flex;gap:6px;margin-bottom:14px}
 .tb{background:#fff;color:var(--navy);border:1px solid var(--line)}.tb.on{background:var(--navy);color:#fff}
 .rm{background:none;color:var(--err);font-size:20px;padding:2px 8px}
@@ -215,19 +216,29 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <div class="b" style="margin-top:12px"><button class="p" id="r_add" type="button" disabled>Add to invoice as a line</button></div></section>
 </div>
 <div id="tab-quo" hidden>
-<section><h2>Quote builder (pre-invoice)</h2><p class="hint" style="margin-top:0"><b>Price with confidence.</b> List what it costs you to deliver one unit, mark which costs change with quantity and which are one-off, and see the price that protects your profit. Then send your customer a clean quote. Your costs never appear on it.</p>
-<div class="g"><div><label>This quote is for</label><select id="q_kind"><option>Product</option><option>Service</option></select></div>
-<div><label>Item or service name *</label><input id="q_item" maxlength="120"></div>
+<section><h2>Quote builder (pre-invoice)</h2><p class="hint" style="margin-top:0"><b>One quote, as many products as you need.</b> For each product, either type the final price you already have, or let us help you work out a price that protects your profit. Your costs never appear on the customer's quote.</p>
+<div id="q_chips" class="swr"></div>
+<div class="g" style="margin-top:12px"><div><label>Saved products</label><select id="qs_sel"></select></div>
+<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><button class="s" id="qs_save" type="button">Save this product</button><button class="s" id="qs_del" type="button">Delete saved</button><button class="s" id="qs_new" type="button">Start a new quote</button></div></div>
+<p class="hint">Everything you type is remembered automatically. Save a product to reuse it in other quotes. You can edit anything after loading it.</p></section>
+<section><h2 id="q_ptitle">Product 1</h2>
+<div class="g"><div><label>Item or service name *</label><input id="q_item" maxlength="120"></div>
 <div><label>Unit of measurement</label><select id="q_unit"></select><input id="q_unit2" placeholder="e.g. crate, bundle" maxlength="20" style="margin-top:6px" hidden></div>
-<div><label>Quantity (in the unit chosen) *</label><input id="q_qty" type="number" min="1" step="any" value="1"></div></div></section>
+<div><label>Quantity (in the unit chosen) *</label><input id="q_qty" type="number" min="1" step="any" value="1"></div>
+<div><label>VAT type</label><select id="q_code"></select></div>
+<div><label>Discount offered to this customer %</label><input id="q_disc" type="number" min="0" max="99" step="any" value="0"></div></div>
+<div style="margin-top:14px"><label>How do you want to set the price for this product?</label>
+<label style="font-weight:normal;color:inherit;font-size:14px;display:inline-block;margin-right:16px"><input type="radio" name="q_pm" value="have" checked style="width:auto"> I already have the final price</label>
+<label style="font-weight:normal;color:inherit;font-size:14px;display:inline-block;margin-right:16px"><input type="radio" name="q_pm" value="work" style="width:auto"> I don't have it yet. Help me work it out</label></div>
+<div id="q_have" class="g" style="margin-top:10px"><div><label>Final price per <span id="q_haveu">unit</span> (₦) *</label><input id="q_price" type="number" min="0" step="any"></div></div>
+<div class="b" style="margin-top:12px"><button class="s" id="q_rmp" type="button">Remove this product</button></div></section>
+<div id="q_work" hidden>
+<section><h2>Work out the price</h2><div class="g"><div><label>This product is a</label><select id="q_kind"><option>Product</option><option>Service</option></select></div></div><p class="hint">Answer the steps below. This part only shows when you choose "Help me work it out".</p></section>
 <section><h2>Not sure what your costs are? Work them out here</h2><p class="hint" style="margin-top:0">Pick a cost, answer the simple questions, and we calculate it for you in the unit you chose above. Then add it to your list below. Repeat for each cost.</p>
 <div class="g"><div><label>What do you want to work out?</label><select id="ch_sel"></select></div></div>
 <p class="hint" id="ch_x"></p><div class="g" id="ch_f" style="margin-top:8px"></div>
 <div class="g" id="ch_n" style="margin-top:8px"><div><label>Name this cost line</label><input id="ch_nm" maxlength="60"></div></div>
 <p style="margin:12px 0 0" id="ch_r"></p><div class="b" style="margin-top:10px"><button class="s" id="ch_add" type="button" disabled>Add to my costs below</button></div></section>
-<section><h2>Saved costings</h2><div class="g"><div><label>Reuse a saved costing</label><select id="qs_sel"></select></div>
-<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><button class="s" id="qs_save" type="button">Save this costing</button><button class="s" id="qs_del" type="button">Delete saved</button><button class="s" id="qs_new" type="button">Start a new quote</button></div></div>
-<p class="hint">Everything you type here is remembered automatically. Save a costing under the item's name to reuse it for other customers. You can edit anything after loading it.</p></section>
 <section><h2>1. Your costs</h2><div class="w"><table class="li"><thead><tr><th>COST ELEMENT</th><th>HOW IT BEHAVES</th><th>AMOUNT (₦)</th><th></th></tr></thead><tbody id="q_rows"></tbody></table></div>
 <p class="hint"><b>Variable</b> = the cost of each unit (grows with quantity). <b>Fixed</b> = a one-off total for the whole order (spread across the units).</p><div class="b"><button class="s" id="q_add" type="button">+ Add cost</button></div></section>
 <section><h2>2. Allow for the unexpected, then set your profit</h2><div class="g">
@@ -236,10 +247,11 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <div><label>How do you want to set your profit?</label><label style="font-weight:normal;color:inherit"><input type="radio" name="q_m" value="mk" checked style="width:auto"> Markup &nbsp;</label><label style="font-weight:normal;color:inherit"><input type="radio" name="q_m" value="mg" style="width:auto"> Profit margin</label></div>
 <div id="q_mkw"><label>Markup % (added on top of your cost)</label><input id="q_mk" type="number" min="0" step="any" value="30"></div>
 <div id="q_mgw" hidden><label>Profit margin % (share of the price)</label><input id="q_mg" type="number" min="0" step="any" value="25"></div>
-<div><label>Discount offered to this customer %</label><input id="q_disc" type="number" min="0" max="99" step="any" value="0"></div>
-<div><label>VAT type</label><select id="q_code"></select></div></div>
+</div>
 <div class="hint" style="background:#f3f4f8;border-radius:6px;padding:10px 12px;margin-top:12px;line-height:1.6"><b>Markup</b> is the percentage you add on top of what the item costs you. Example: it costs you ₦1,000 and you add 30%, so you sell at ₦1,300 and your profit is ₦300.<br><b>Profit margin</b> is the part of the selling price that is your profit. Example: you want 25% of the price to be profit. If it costs you ₦750, you sell at ₦1,000 and keep ₦250.<br><b>Good to know:</b> the same profit looks different in each. The ₦300 profit above is a 30% markup but only about a 23% margin. Pick one method and stay with it.</div></section>
-<section><h2>Your pricing result (private)</h2><div id="q_res" class="hint" style="margin:0"></div></section>
+</div>
+<section><h2>Price for this product (private)</h2><div id="q_res" class="hint" style="margin:0"></div></section>
+<section><h2>Quote summary (private)</h2><div class="w" id="q_sum"></div></section>
 <section><h2>3. Customer and quote details</h2><div class="g"><div><label>Customer name *</label><input id="q_cust" maxlength="100"></div>
 <div><label>Quote reference</label><input id="q_ref" maxlength="30"></div><div><label>Valid for (days)</label><input id="q_valid" type="number" min="1" value="14"></div>
 <div style="grid-column:1/-1"><label>Notes for the customer (delivery time, payment terms, what is included)</label><input id="q_notes" maxlength="300"></div></div>
@@ -399,34 +411,64 @@ function showTab(k){document.querySelectorAll('.tb').forEach(b=>b.classList.togg
 document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 $('addLine').onclick=()=>{addRow();render()};
 $('tl').innerHTML=Object.keys(TX).map(x=>`<option value="${esc(x)}" label="${esc(CN[TX[x]].replace('_','-'))}"></option>`).join('');
-let Q=null;
+var Q=null;
 const QD={Product:[['Materials / stock','v'],['Labour','v'],['Packaging','v'],['Delivery / transport','v']],Service:[['Staff time','v'],['Tools, software and data','v'],['Transport','v']]};
+const PF=['q_kind','q_item','q_unit','q_unit2','q_qty','q_waste','q_risk','q_mk','q_mg','q_disc','q_code','q_price'];
+const PDEF={q_kind:'Product',q_item:'',q_unit:'unit',q_unit2:'',q_qty:'1',q_waste:'0',q_risk:'0',q_mk:'30',q_mg:'25',q_disc:'0',q_code:'0',q_price:''};
+const MAXP=12;var PR=[],CUR=0;
 function qRow(n,k,a){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="qn" value="${esc(n||'')}" placeholder="Cost element"></td><td><select class="qt"><option value="v">Variable (per unit)</option><option value="f">Fixed (whole order)</option></select></td><td><input class="qa" type="number" min="0" step="any" value="${a||''}"></td><td><button class="rm" type="button">×</button></td>`;
   tr.querySelector('.qt').value=k||'v';tr.querySelector('.rm').onclick=()=>{tr.remove();quote()};$('q_rows').appendChild(tr)}
 function qLoad(){$('q_rows').innerHTML='';QD[$('q_kind').value].forEach(r=>qRow(r[0],r[1]));quote()}
+function pBlank(){return{f:{...PDEF},m:'mk',mode:'have',r:QD.Product.map(r=>[r[0],r[1],''])}}
+function pState(){return{f:Object.fromEntries(PF.map(i=>[i,$(i).value])),m:document.querySelector('input[name=q_m]:checked').value,mode:document.querySelector('input[name=q_pm]:checked').value,r:[...document.querySelectorAll('#q_rows tr')].map(tr=>[tr.querySelector('.qn').value,tr.querySelector('.qt').value,tr.querySelector('.qa').value])}}
+function pApply(s){PF.forEach(i=>{$(i).value=s.f&&s.f[i]!==undefined?s.f[i]:PDEF[i]});document.querySelector(`input[name=q_m][value=${s.m==='mg'?'mg':'mk'}]`).checked=true;document.querySelector(`input[name=q_pm][value=${s.mode==='work'?'work':'have'}]`).checked=true;
+  $('q_unit2').hidden=$('q_unit').value!=='Other…';$('q_rows').innerHTML='';(s.r&&s.r.length?s.r:[['','v','']]).forEach(r=>qRow(r[0],r[1],r[2]));chBuild()}
+function pCalc(s){
+  const F=s.f,n=k=>parseFloat(F[k])||0,qty=n('q_qty'),disc=n('q_disc')/100,code=F.q_code,u=F.q_unit==='Other…'?((F.q_unit2||'').trim()||'unit'):F.q_unit,o={item:(F.q_item||'').trim(),qty,u,code,mode:s.mode,ok:false,disc};
+  if(qty<=0)return o;if(disc>=1){o.err='Discount must be below 100%.';return o}
+  let price;
+  if(s.mode==='have'){price=n('q_price');if(!(price>0))return o}
+  else{let v=0,f=0;(s.r||[]).forEach(r=>{const a=parseFloat(r[2])||0;r[1]==='v'?v+=a:f+=a});if(v+f<=0)return o;
+    const w=n('q_waste')/100,risk=n('q_risk')/100,mk=n('q_mk')/100,mg=n('q_mg')/100,useMk=s.m!=='mg';
+    if(!useMk&&mg>=1){o.err='Profit margin must be below 100%.';return o}
+    const vu=v*(1+w),fu=f/qty,cost=r2((vu+fu)*(1+risk));price=useMk?r2(cost*(1+mk)):r2(cost/(1-mg));Object.assign(o,{f,w,risk,mk,mg,useMk,vu,fu,cost})}
+  const unit=r2(price*(1-disc)),sub=r2(unit*qty),vat=code==='0'?r2(sub*VAT):0;Object.assign(o,{ok:true,price,unit,sub,vat,total:r2(sub+vat)});
+  if(o.cost!==undefined){o.profit=r2((unit-o.cost)*qty);o.margin=unit?(unit-o.cost)/unit*100:0}
+  return o}
+function resHtml(o){
+  if(o.err)return `<span style="color:var(--err)">${o.err}</span>`;
+  if(!o.ok)return o.mode==='have'?'Enter the quantity and the final price to see the amount.':'Enter the quantity and your costs to see the price.';
+  const u=esc(o.u);
+  if(o.mode==='have')return `<table class="rv"><tr><td>Final price per ${u}</td><td>${fmt(o.price)}</td></tr>${o.disc?`<tr><td>Price per ${u} after ${o.disc*100}% discount</td><td>${fmt(o.unit)}</td></tr>`:''}<tr><td>Total before VAT (× ${o.qty})</td><td>${fmt(o.sub)}</td></tr><tr class="k"><td>Total with VAT for this product</td><td>${fmt(o.total)}</td></tr></table>`;
+  const warn=o.unit<o.cost?'<p style="color:var(--err)"><b>Warning: this price is below your cost. You would make a loss.</b></p>':o.margin<10?'<p style="color:#9a6a00"><b>Careful: your profit margin is under 10%. One surprise cost could wipe it out.</b></p>':'';
+  return `<table class="rv"><tr><td>Variable cost per ${u} (with ${o.w*100}% wastage)</td><td>${fmt(o.vu)}</td></tr><tr><td>Fixed costs per ${u} (${fmt(o.f)} ÷ ${o.qty})</td><td>${fmt(o.fu)}</td></tr><tr class="k"><td>Full cost per ${u} (with ${o.risk*100}% contingency)</td><td>${fmt(o.cost)}</td></tr>
+  <tr><td>${o.useMk?`Price after adding a ${o.mk*100}% markup to your cost`:`Price that gives a ${o.mg*100}% profit margin`}</td><td>${fmt(o.price)}</td></tr>
+  <tr><td>Price per ${u} you will quote${o.disc?', less '+o.disc*100+'% discount':''}</td><td>${fmt(o.unit)}</td></tr><tr><td>Quote total before VAT (× ${o.qty})</td><td>${fmt(o.sub)}</td></tr>
+  <tr class="k"><td>Your profit on this product (margin ${o.margin.toFixed(1)}%)</td><td>${fmt(o.profit)}</td></tr></table>${warn}`}
 function quote(){
-  if(qReady)store.set('inv_qdraft',qState());
   const mkOn=document.querySelector('input[name=q_m]:checked').value==='mk';$('q_mkw').hidden=!mkOn;$('q_mgw').hidden=mkOn;
-  const g=i=>parseFloat($(i).value)||0,qty=g('q_qty'),w=g('q_waste')/100,risk=g('q_risk')/100,mk=g('q_mk')/100,mg=g('q_mg')/100,disc=g('q_disc')/100,el=$('q_res');
-  let v=0,f=0;document.querySelectorAll('#q_rows tr').forEach(tr=>{const a=parseFloat(tr.querySelector('.qa').value)||0;tr.querySelector('.qt').value==='v'?v+=a:f+=a});
-  Q=null;['q_pdf','q_img','q_inv'].forEach(i=>$(i).disabled=true);
-  if(qty<=0||(v+f)<=0){el.innerHTML='Enter the quantity and your costs to see the price.';return qSheet()}
-  if((!mkOn&&mg>=1)||disc>=1){el.innerHTML='<span style="color:var(--err)">Margin and discount must be below 100%.</span>';return qSheet()}
-  const vu=v*(1+w),fu=f/qty,cost=r2((vu+fu)*(1+risk)),pMk=r2(cost*(1+mk)),pMg=r2(cost/(1-mg)),useMk=document.querySelector('input[name=q_m]:checked').value==='mk';
-  const price=useMk?pMk:pMg,unit=r2(price*(1-disc)),sub=r2(unit*qty),code=$('q_code').value,vat=code==='0'?r2(sub*VAT):0,total=r2(sub+vat),profit=r2((unit-cost)*qty),margin=unit?(unit-cost)/unit*100:0;
-  const warn=unit<cost?'<p style="color:var(--err)"><b>Warning: this price is below your cost. You would make a loss.</b></p>':margin<10?'<p style="color:#9a6a00"><b>Careful: your profit margin is under 10%. One surprise cost could wipe it out.</b></p>':'';
-  el.innerHTML=`<table class="rv"><tr><td>Variable cost per ${U()} (with ${w*100}% wastage)</td><td>${fmt(vu)}</td></tr><tr><td>Fixed costs per ${U()} (${fmt(f)} ÷ ${qty})</td><td>${fmt(fu)}</td></tr><tr class="k"><td>Full cost per ${U()} (with ${risk*100}% contingency)</td><td>${fmt(cost)}</td></tr>
-  <tr><td>${useMk?`Price after adding a ${mk*100}% markup to your cost`:`Price that gives a ${mg*100}% profit margin`}</td><td>${fmt(price)}</td></tr>
-  <tr><td>Price per ${U()} you will quote (${useMk?'markup':'margin'}${disc?', less '+disc*100+'% discount':''})</td><td>${fmt(unit)}</td></tr><tr><td>Quote total before VAT (× ${qty})</td><td>${fmt(sub)}</td></tr>
-  <tr class="k"><td>Your profit on this order (margin ${margin.toFixed(1)}%)</td><td>${fmt(profit)}</td></tr></table>${warn}`;
-  Q={item:$('q_item').value.trim(),qty,unit,sub,vat,total,code,u:U()};qSheet();
-  ['q_pdf','q_img','q_inv'].forEach(i=>$(i).disabled=false)}
+  const mode=document.querySelector('input[name=q_pm]:checked').value;$('q_have').hidden=mode!=='have';$('q_work').hidden=mode!=='work';$('q_haveu').textContent=U();
+  if(!PR.length)PR=[pState()];PR[CUR]=pState();
+  if(qReady)store.set('inv_qdraft',qAll());
+  const C=PR.map(pCalc),o=C[CUR];
+  $('q_ptitle').textContent=`Product ${CUR+1} of ${PR.length}`;
+  $('q_chips').innerHTML=PR.map((p,i)=>`<button type="button" class="chip${i===CUR?' on':''}" data-i="${i}">${i+1}. ${esc((p.f.q_item||'').trim()||'Product '+(i+1))}</button>`).join('')+'<button class="s" id="q_addp" type="button">+ Add product</button>';
+  $('q_res').innerHTML=resHtml(o);
+  const items=C.filter(c=>c.ok&&c.item),sum=k=>r2(items.reduce((s,c)=>s+c[k],0));
+  $('q_sum').innerHTML='<table class="li"><thead><tr><th>PRODUCT</th><th>QUANTITY</th><th>PRICE PER UNIT</th><th>AMOUNT</th><th>YOUR PROFIT</th></tr></thead><tbody>'+C.map((c,i)=>`<tr><td>${i+1}. ${esc(c.item)||'<i>(unnamed)</i>'}</td><td>${c.qty} ${esc(c.u)}</td><td class="n">${c.ok?fmt(c.unit):'–'}</td><td class="n">${c.ok?fmt(c.sub):'–'}</td><td class="n">${c.profit!==undefined?fmt(c.profit):'–'}</td></tr>`).join('')+
+    `<tr><td colspan="3" class="n"><b>Subtotal</b></td><td class="n"><b>${fmt(sum('sub'))}</b></td><td></td></tr><tr><td colspan="3" class="n">VAT</td><td class="n">${fmt(sum('vat'))}</td><td></td></tr><tr><td colspan="3" class="n"><b>Total for the customer</b></td><td class="n"><b>${fmt(sum('total'))}</b></td><td></td></tr></tbody></table><p class="hint">A dash under "Your profit" means you gave a final price, so no cost was entered. Only named products with a price appear on the customer's quote.</p>`;
+  Q=items.length?{items,tot:{sub:sum('sub'),vat:sum('vat'),total:sum('total')}}:null;
+  qSheet();['q_pdf','q_img','q_inv'].forEach(i=>$(i).disabled=!Q)}
+function selP(i){PR[CUR]=pState();CUR=i;pApply(PR[CUR]);quote()}
+function addP(){if(PR.length>=MAXP)return msg('err',errs([`A quote holds up to ${MAXP} products.`]));PR[CUR]=pState();PR.push(pBlank());CUR=PR.length-1;pApply(PR[CUR]);quote()}
+function rmP(){if(!confirm('Remove this product from the quote?'))return;if(PR.length>1){PR.splice(CUR,1);CUR=Math.min(CUR,PR.length-1)}else PR=[pBlank()];pApply(PR[CUR]);quote()}
 function qSheet(){
-  const d=new Date(),vd=new Date(d.getTime()+(parseInt($('q_valid').value,10)||14)*864e5),iso=x=>x.toISOString().slice(0,10),q=Q||{item:'',qty:0,unit:0,sub:0,vat:0,total:0,code:$('q_code').value,u:U()};
-  const D={s:seller(),q,cust:$('q_cust').value,ref:$('q_ref').value,d:dmy(iso(d)),v:dmy(iso(vd)),vl:q.code==='0'?'VAT (7.5%)':q.code==='1'?'VAT (exempt)':'VAT (zero-rated)',n:$('q_notes').value};
+  const d=new Date(),vd=new Date(d.getTime()+(parseInt($('q_valid').value,10)||14)*864e5),iso=x=>x.toISOString().slice(0,10),q=Q||{items:[],tot:{sub:0,vat:0,total:0}},cs=[...new Set(q.items.map(i=>i.code))];
+  const D={s:seller(),items:q.items,tot:q.tot,cust:$('q_cust').value,ref:$('q_ref').value,d:dmy(iso(d)),v:dmy(iso(vd)),vl:cs.length>1?'VAT (on VATable items)':cs[0]==='1'?'VAT (exempt)':cs[0]==='2'?'VAT (zero-rated)':'VAT (7.5%)',n:$('q_notes').value};
   $('qsheet').innerHTML=({d1:q1,d2:q2,d3:q3}[DZ()])(D)}
 async function qOut(kind){
-  if(!Q||!$('q_item').value.trim()||!$('q_cust').value.trim()||!seller().name.trim())return msg('err',errs(['Enter the item name, the customer name and your business name (under Seller details) first.']));
+  const unnamed=PR.some(p=>{const o=pCalc(p);return o.ok&&!o.item});
+  if(!Q||unnamed||!$('q_cust').value.trim()||!seller().name.trim())return msg('err',errs([unnamed?'Give every product a name, or remove the ones you do not need.':'Enter at least one product with a price, the customer name and your business name (under Seller details) first.']));
   try{const c=await html2canvas($('qsheet'),{scale:2,backgroundColor:'#fff'}),base=($('q_ref').value||'quote').replace(/[^\w.-]+/g,'_');
     if(kind==='img')c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'.png';a.click()});
     else{const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);p.save(base+'.pdf')}
@@ -434,12 +476,14 @@ async function qOut(kind){
   catch(x){msg('err',errs([x.message]))}}
 $('q_code').innerHTML=REF.vat_codes.map(c=>`<option value="${c.code}">${c.code} – ${c.name.replace('_','-')}</option>`).join('');
 $('q_ref').value=`QT-${new Date().getFullYear()}-${String(store.get('qcount',0)+1).padStart(3,'0')}`;
-$('q_kind').onchange=qLoad;$('q_add').onclick=()=>qRow('','v','');
+$('q_kind').onchange=qLoad;$('q_add').onclick=()=>qRow('','v','');$('q_rmp').onclick=rmP;
 ['input','change'].forEach(ev=>$('tab-quo').addEventListener(ev,quote));
+$('q_chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='q_addp')addP();else if(b.dataset.i!==undefined)selP(+b.dataset.i)});
 $('q_pdf').onclick=()=>qOut('pdf');$('q_img').onclick=()=>qOut('img');
-$('q_inv').onclick=()=>{if(!Q||!Q.item)return msg('err',errs(['Enter the item name first.']));
-  let tr=[...document.querySelectorAll('#rows tr')].find(r=>!r.querySelector('.pn').value&&!r.querySelector('.q').value&&!r.querySelector('.u').value);if(!tr){addRow();tr=$('rows').lastElementChild}
-  tr.querySelector('.pn').value=Q.item;tr.querySelector('.q').value=Q.qty;tr.querySelector('.u').value=Q.unit;tr.querySelector('.d').value='';tr.querySelector('.c').value=Q.code;const un=tr.querySelector('.un');if([...un.options].some(o=>o.value===Q.u))un.value=Q.u;
+$('q_inv').onclick=()=>{if(!Q)return;
+  for(const it of Q.items){let tr=[...document.querySelectorAll('#rows tr')].find(r=>!r.querySelector('.pn').value&&!r.querySelector('.q').value&&!r.querySelector('.u').value);
+    if(!tr){if($('rows').children.length>=MAXL){msg('err',errs([`The invoice holds up to ${MAXL} lines, so some products were not added.`]));break}addRow();tr=$('rows').lastElementChild}
+    tr.querySelector('.pn').value=it.item;tr.querySelector('.q').value=it.qty;tr.querySelector('.u').value=it.unit;tr.querySelector('.d').value='';tr.querySelector('.c').value=it.code;const un=tr.querySelector('.un');if([...un.options].some(o=>o.value===it.u))un.value=it.u}
   if($('q_cust').value&&!$('b_name').value)$('b_name').value=$('q_cust').value;showTab('inv');render()};
 const UL=['unit','piece','kg','g','litre','dozen','carton','bag','crate','pack','metre','yard','hour','day','week','month','job','project','plate','Other…'];
 const U=()=>{const v=$('q_unit').value;return v==='Other…'?($('q_unit2').value.trim()||'unit'):v};
@@ -472,18 +516,16 @@ $('ch_add').onclick=()=>{const h=CH[$('ch_sel').value];chL.forEach(i=>{const tr=
 chBuild();
 qLoad();
 const QDRAFT=store.get('inv_qdraft',null);var qReady=false;
-const QF=['q_kind','q_item','q_unit','q_unit2','q_qty','q_waste','q_risk','q_mk','q_mg','q_disc','q_code','q_valid','q_notes','q_cust'];
-const QDEF={q_kind:'Product',q_item:'',q_unit:'unit',q_unit2:'',q_qty:'1',q_waste:'0',q_risk:'0',q_mk:'30',q_mg:'25',q_disc:'0',q_code:'0',q_valid:'14',q_notes:'',q_cust:''};
-function qState(){return{f:Object.fromEntries(QF.map(i=>[i,$(i).value])),m:document.querySelector('input[name=q_m]:checked').value,r:[...document.querySelectorAll('#q_rows tr')].map(tr=>[tr.querySelector('.qn').value,tr.querySelector('.qt').value,tr.querySelector('.qa').value])}}
-function qApply(s){QF.forEach(i=>{if(s.f[i]!==undefined)$(i).value=s.f[i]});document.querySelector(`input[name=q_m][value=${s.m==='mg'?'mg':'mk'}]`).checked=true;$('q_unit2').hidden=$('q_unit').value!=='Other…';
-  $('q_rows').innerHTML='';(s.r.length?s.r:[['','v','']]).forEach(r=>qRow(r[0],r[1],r[2]));chBuild();quote()}
+function qAll(){return{PR,CUR,g:{q_cust:$('q_cust').value,q_valid:$('q_valid').value,q_notes:$('q_notes').value}}}
+function qRestore(d){if(d.f){d={PR:[{f:d.f,m:d.m,mode:'work',r:d.r}],CUR:0,g:{q_cust:d.f.q_cust,q_valid:d.f.q_valid,q_notes:d.f.q_notes}}}
+  if(!d.PR||!d.PR.length)return;PR=d.PR;CUR=Math.min(d.CUR||0,PR.length-1);Object.entries(d.g||{}).forEach(([k,v])=>{if(v!==undefined)$(k).value=v});pApply(PR[CUR]);quote()}
 const QS=()=>store.get('inv_qsaved',{});
-function savedList(sel){$('qs_sel').innerHTML='<option value="">choose a saved costing</option>'+Object.keys(QS()).map(n=>`<option>${esc(n)}</option>`).join('');if(sel)$('qs_sel').value=sel}
-$('qs_save').onclick=()=>{const n=$('q_item').value.trim();if(!n)return msg('err',errs(['Enter the item or service name first. The costing is saved under that name.']));
-  const o=QS(),s=qState();delete s.f.q_cust;o[n]=s;store.set('inv_qsaved',o);savedList(n);msg('ok','Costing saved as <b>'+esc(n)+'</b>. Choose it from the list next time.')};
-$('qs_sel').onchange=()=>{const s=QS()[$('qs_sel').value];if(!s)return;s.f.q_cust=$('q_cust').value;qApply(s)};
-$('qs_del').onclick=()=>{const n=$('qs_sel').value;if(!n||!confirm('Delete the saved costing "'+n+'"?'))return;const o=QS();delete o[n];store.set('inv_qsaved',o);savedList()};
-$('qs_new').onclick=()=>{if(!confirm('Clear this quote and start a new one?'))return;QF.forEach(i=>$(i).value=QDEF[i]);document.querySelector('input[name=q_m][value=mk]').checked=true;$('q_unit2').hidden=true;qLoad();chBuild()};
+function savedList(sel){$('qs_sel').innerHTML='<option value="">choose a saved product</option>'+Object.keys(QS()).map(n=>`<option>${esc(n)}</option>`).join('');if(sel)$('qs_sel').value=sel}
+$('qs_save').onclick=()=>{const n=$('q_item').value.trim();if(!n)return msg('err',errs(['Enter the item or service name first. The product is saved under that name.']));
+  const o=QS();o[n]=pState();store.set('inv_qsaved',o);savedList(n);msg('ok','Product saved as <b>'+esc(n)+'</b>. Choose it from the list next time.')};
+$('qs_sel').onchange=()=>{const s=QS()[$('qs_sel').value];if(!s)return;pApply({f:s.f,m:s.m,mode:s.mode||'work',r:s.r});quote()};
+$('qs_del').onclick=()=>{const n=$('qs_sel').value;if(!n||!confirm('Delete the saved product "'+n+'"?'))return;const o=QS();delete o[n];store.set('inv_qsaved',o);savedList()};
+$('qs_new').onclick=()=>{if(!confirm('Clear this quote and start a new one?'))return;PR=[pBlank()];CUR=0;pApply(PR[0]);$('q_cust').value='';$('q_notes').value='';$('q_valid').value='14';quote()};
 $('s_logo_rm').onclick=()=>{logo=null;store.set('inv_logo',null);$('s_logo').value='';render();quote()};
 const SW=['#2e3170','#0b6e4f','#0f766e','#b3261e','#6d28d9','#c2410c','#1d4ed8','#111827','#b8860b'];
 function mix(h,p){const n=parseInt(h.slice(1),16),m=c=>Math.round(c+(255-c)*p).toString(16).padStart(2,'0');return '#'+m(n>>16)+m(n>>8&255)+m(n&255)}
@@ -527,13 +569,14 @@ function inv3(D){
   <table class="e3t"><tr><th>Description</th><th>Amount</th><th>Trade discount</th><th>Consideration</th><th>VAT</th><th>Total due</th></tr>${rows}</table>
   <div class="e3tot"><div><span>Amount</span><span>${fmt(T.amount)}</span></div><div><span>Trade discount</span><span>${fmt(T.disc)}</span></div><div><span>Consideration</span><span>${fmt(T.cons)}</span></div><div><span>VAT</span><span>${fmt(T.vat)}</span></div><div class="g"><span>Total due</span><span>${fmt(T.total)}</span></div></div>
   <div class="e3f"><small>Payment terms</small>${esc(D.terms)||'&nbsp;'}<p>Thank you for your business. ${NOTE}</p></div></div>`}
-function QTB(D){const q=D.q;return `<table class="qt"><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr><tr><td>${esc(q.item)||'Item or service'}</td><td class="r">${q.qty} ${esc(q.u)}</td><td class="r">${fmt(q.unit)} / ${esc(q.u)}</td><td class="r">${fmt(q.sub)}</td></tr></table>`}
-function QTO(D){const q=D.q;return `<div class="qtot"><div><span>Subtotal</span><span>${fmt(q.sub)}</span></div><div><span>${D.vl}</span><span>${fmt(q.vat)}</span></div><div class="g"><span>TOTAL</span><span>${fmt(q.total)}</span></div></div>`}
-function q1(D){const s=D.s;return `<div class="qh"><div><h3>QUOTATION</h3><p>${esc(D.ref)}</p></div>${logo?`<img src="${logo}" alt="">`:`<div style="font-weight:bold;font-size:16px;text-align:right">${esc(s.name)}</div>`}</div><div class="ac"></div>
+function QR(D){return D.items.map(i=>`<tr><td>${esc(i.item)}</td><td class="r">${i.qty} ${esc(i.u)}</td><td class="r">${fmt(i.unit)} / ${esc(i.u)}</td><td class="r">${fmt(i.sub)}</td></tr>`).join('')||`<tr><td>Item or service</td><td class="r"></td><td class="r"></td><td class="r">${fmt(0)}</td></tr>`}
+function QTB(D){return `<table class="qt"><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr>${QR(D)}</table>`}
+function QTO(D){const t=D.tot;return `<div class="qtot"><div><span>Subtotal</span><span>${fmt(t.sub)}</span></div><div><span>${D.vl}</span><span>${fmt(t.vat)}</span></div><div class="g"><span>TOTAL</span><span>${fmt(t.total)}</span></div></div>`}
+function q1(D){const s=D.s,t=D.tot;return `<div class="qh"><div><h3>QUOTATION</h3><p>${esc(D.ref)}</p></div>${logo?`<img src="${logo}" alt="">`:`<div style="font-weight:bold;font-size:16px;text-align:right">${esc(s.name)}</div>`}</div><div class="ac"></div>
   <div class="qb"><div class="m"><div><small>Prepared for</small><b style="font-size:16px">${esc(D.cust)||'Customer name'}</b></div><div><small>From</small><b>${esc(s.name)}</b><br>${esc(s.addr)}${s.addr?', ':''}${esc(s.state.replace(/_/g,' '))}<br>${esc(s.phone)}</div>
   <div style="text-align:right"><small>Date</small>${esc(D.d)}<br><small style="margin-top:8px">Valid until</small>${esc(D.v)}</div></div>
-  <table><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr><tr><td>${esc(D.q.item)||'Item or service'}</td><td class="r">${D.q.qty} ${esc(D.q.u)}</td><td class="r">${fmt(D.q.unit)} / ${esc(D.q.u)}</td><td class="r">${fmt(D.q.sub)}</td></tr>
-  <tr class="tt"><td colspan="2"></td><td class="r">Subtotal</td><td class="r">${fmt(D.q.sub)}</td></tr><tr class="tt"><td colspan="2"></td><td class="r">${D.vl}</td><td class="r">${fmt(D.q.vat)}</td></tr><tr class="gt"><td colspan="2"></td><td class="r">TOTAL</td><td class="r">${fmt(D.q.total)}</td></tr></table>
+  <table><tr><th>DESCRIPTION</th><th class="r">QTY</th><th class="r">UNIT PRICE</th><th class="r">AMOUNT</th></tr>${QR(D)}
+  <tr class="tt"><td colspan="2"></td><td class="r">Subtotal</td><td class="r">${fmt(t.sub)}</td></tr><tr class="tt"><td colspan="2"></td><td class="r">${D.vl}</td><td class="r">${fmt(t.vat)}</td></tr><tr class="gt"><td colspan="2"></td><td class="r">TOTAL</td><td class="r">${fmt(t.total)}</td></tr></table>
   ${D.n?`<div class="nt">${esc(D.n)}</div>`:''}<p style="margin-top:22px;color:#666c8c">Thank you for the opportunity to work with you. This quote is valid until the date above. Prices are in Nigerian Naira (${N}).</p></div>
   <div class="ft"><span>${esc(s.name)}</span><span>${esc(s.phone)}</span></div>`}
 function q2(D){const s=D.s;return `<div class="q2w"><div class="q2s">${LG()}<h4>${esc(s.name)}</h4><div class="q2l"></div>
@@ -548,7 +591,7 @@ const ACC={gold:'#c9a227',silver:'#a7adb5'};
 (function init(){
   const s=store.get(SKEY,{name:'',tax:'',addr:'',state:'',lga:'',phone:''});
   $('s_name').value=s.name;$('s_tax').value=s.tax;$('s_addr').value=s.addr;$('s_phone').value=s.phone;
-  stateOpts($('s_state'),s.state);lgaOpts($('s_lga'),s.state,s.lga);logo=store.get('inv_logo',null);resetForm();quote();if(QDRAFT)qApply(QDRAFT);qReady=true;theme();savedList();if(!store.get(SKEY,null))$('s_det').open=true;
+  stateOpts($('s_state'),s.state);lgaOpts($('s_lga'),s.state,s.lga);logo=store.get('inv_logo',null);resetForm();quote();if(QDRAFT)qRestore(QDRAFT);qReady=true;theme();savedList();if(!store.get(SKEY,null))$('s_det').open=true;
 })();
 </script>
 </body>
