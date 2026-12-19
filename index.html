@@ -199,7 +199,7 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <div class="b" style="margin-bottom:14px">
 <button class="p" id="post" type="button">Post invoice: download PDF and add to register</button>
 <button class="s" id="pdf" type="button">Download PDF only</button>
-<button class="s" id="img" type="button">Download image (PNG)</button><button class="s" id="print" type="button">Print</button>
+<button class="s" id="img" type="button">Download image (PNG)</button><button class="p" id="sh_pdf" type="button">Share PDF ↗</button><button class="p" id="sh_img" type="button">Share image ↗</button><button class="s" id="print" type="button">Print</button>
 <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="also_img" checked style="width:auto"> Also download an image when posting</label></div>
 
 <h2 style="margin:6px 0 8px">Invoice preview</h2>
@@ -255,7 +255,7 @@ details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 <section><h2>3. Customer and quote details</h2><div class="g"><div><label>Customer name *</label><input id="q_cust" maxlength="100"></div>
 <div><label>Quote reference</label><input id="q_ref" maxlength="30"></div><div><label>Valid for (days)</label><input id="q_valid" type="number" min="1" value="14"></div>
 <div style="grid-column:1/-1"><label>Notes for the customer (delivery time, payment terms, what is included)</label><input id="q_notes" maxlength="300"></div></div>
-<div class="b" style="margin-top:12px"><button class="p" id="q_pdf" type="button" disabled>Download quote PDF</button><button class="p" id="q_img" type="button" disabled>Download quote image (for WhatsApp)</button><button class="s" id="q_inv" type="button" disabled>Use in invoice</button></div></section>
+<div class="b" style="margin-top:12px"><button class="p" id="q_pdf" type="button" disabled>Download quote PDF</button><button class="p" id="q_img" type="button" disabled>Download quote image (for WhatsApp)</button><button class="p" id="q_shpdf" type="button" disabled>Share PDF ↗</button><button class="p" id="q_shimg" type="button" disabled>Share image ↗</button><button class="s" id="q_inv" type="button" disabled>Use in invoice</button></div></section>
 <h2 style="margin:6px 0 8px">Customer quote preview</h2><div class="sw"><div id="qsheet"></div></div>
 </div>
 </main>
@@ -326,11 +326,18 @@ function validate(){
   return e}
 const errs=e=>'<b>Please fix:</b><ul>'+e.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 
-async function makePdf(kind){
-  const c=await html2canvas($('sheet'),{scale:2,backgroundColor:'#fff'}),base=($('ref').value.trim().replace(/[^\w.-]+/g,'_')||'invoice');
-  if(kind==='img'){await new Promise(r=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'.png';a.click();r()}));return}
-  const {jsPDF}=window.jspdf,pdf=new jsPDF('p','mm','a4');let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}
-  pdf.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);pdf.save(base+'.pdf')}
+async function mkFile(id,base,kind){
+  const c=await html2canvas($(id),{scale:2,backgroundColor:'#fff'});
+  if(kind==='img')return{blob:await new Promise(r=>c.toBlob(r,'image/png')),name:base+'.png'};
+  const {jsPDF}=window.jspdf,p=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}
+  p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h,undefined,'FAST');return{blob:p.output('blob'),name:base+'.pdf'}}
+function dl(f){const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function shareDoc(id,base,kind,title){
+  const f=await mkFile(id,base,kind),file=new File([f.blob],f.name,{type:f.blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return true}catch(e){if(e.name==='AbortError')return false}}
+  dl(f);msg('ok','This device or browser cannot share files directly, so the file was downloaded instead. Attach it in WhatsApp, email or any app. <a href="https://wa.me/" target="_blank" rel="noopener">Open WhatsApp</a>');return true}
+const invBase=()=>$('ref').value.trim().replace(/[^\w.-]+/g,'_')||'invoice';
+async function makePdf(kind){dl(await mkFile('sheet',invBase(),kind))}
 
 function nextRef(){const y=new Date().getFullYear(),p=`INV-${y}-`,n=store.get(KEY,[]).map(r=>r[10]).filter(r=>r&&r.startsWith(p)).map(r=>parseInt(r.slice(p.length),10)||0);return p+String(Math.max(0,...n)+1).padStart(3,'0')}
 function resetForm(){['b_name','b_tax','b_addr','b_phone','terms','net'].forEach(i=>$(i).value='');stateOpts($('b_state'));lgaOpts($('b_lga'),'');
@@ -370,6 +377,7 @@ $('post').onclick=async()=>{
   }catch(x){msg('err',errs(['Could not create the PDF: '+x.message]))}finally{$('post').disabled=false}};
 $('pdf').onclick=async()=>{const e=validate();if(e.length)return msg('err',errs(e));try{await makePdf()}catch(x){msg('err',errs([x.message]))}};
 $('img').onclick=async()=>{const e=validate();if(e.length)return msg('err',errs(e));try{await makePdf('img')}catch(x){msg('err',errs([x.message]))}};
+['pdf','img'].forEach(k=>$('sh_'+k).onclick=async()=>{const e=validate();if(e.length)return msg('err',errs(e));try{await shareDoc('sheet',invBase(),k,'Invoice '+$('ref').value)}catch(x){msg('err',errs([x.message]))}});
 $('print').onclick=()=>{const e=validate();if(e.length)return msg('err',errs(e));print()};
 $('dlReg').onclick=()=>downloadRegister().catch(x=>msg('err',errs([x.message])));
 
@@ -458,7 +466,7 @@ function quote(){
   $('q_sum').innerHTML='<table class="li"><thead><tr><th>PRODUCT</th><th>QUANTITY</th><th>PRICE PER UNIT</th><th>AMOUNT</th><th>YOUR PROFIT</th></tr></thead><tbody>'+C.map((c,i)=>`<tr><td>${i+1}. ${esc(c.item)||'<i>(unnamed)</i>'}</td><td>${c.qty} ${esc(c.u)}</td><td class="n">${c.ok?fmt(c.unit):'–'}</td><td class="n">${c.ok?fmt(c.sub):'–'}</td><td class="n">${c.profit!==undefined?fmt(c.profit):'–'}</td></tr>`).join('')+
     `<tr><td colspan="3" class="n"><b>Subtotal</b></td><td class="n"><b>${fmt(sum('sub'))}</b></td><td></td></tr><tr><td colspan="3" class="n">VAT</td><td class="n">${fmt(sum('vat'))}</td><td></td></tr><tr><td colspan="3" class="n"><b>Total for the customer</b></td><td class="n"><b>${fmt(sum('total'))}</b></td><td></td></tr></tbody></table><p class="hint">A dash under "Your profit" means you gave a final price, so no cost was entered. Only named products with a price appear on the customer's quote.</p>`;
   Q=items.length?{items,tot:{sub:sum('sub'),vat:sum('vat'),total:sum('total')}}:null;
-  qSheet();['q_pdf','q_img','q_inv'].forEach(i=>$(i).disabled=!Q)}
+  qSheet();['q_pdf','q_img','q_shpdf','q_shimg','q_inv'].forEach(i=>$(i).disabled=!Q)}
 function selP(i){PR[CUR]=pState();CUR=i;pApply(PR[CUR]);quote()}
 function addP(){if(PR.length>=MAXP)return msg('err',errs([`A quote holds up to ${MAXP} products.`]));PR[CUR]=pState();PR.push(pBlank());CUR=PR.length-1;pApply(PR[CUR]);quote()}
 function rmP(){if(!confirm('Remove this product from the quote?'))return;if(PR.length>1){PR.splice(CUR,1);CUR=Math.min(CUR,PR.length-1)}else PR=[pBlank()];pApply(PR[CUR]);quote()}
@@ -466,20 +474,17 @@ function qSheet(){
   const d=new Date(),vd=new Date(d.getTime()+(parseInt($('q_valid').value,10)||14)*864e5),iso=x=>x.toISOString().slice(0,10),q=Q||{items:[],tot:{sub:0,vat:0,total:0}},cs=[...new Set(q.items.map(i=>i.code))];
   const D={s:seller(),items:q.items,tot:q.tot,cust:$('q_cust').value,ref:$('q_ref').value,d:dmy(iso(d)),v:dmy(iso(vd)),vl:cs.length>1?'VAT (on VATable items)':cs[0]==='1'?'VAT (exempt)':cs[0]==='2'?'VAT (zero-rated)':'VAT (7.5%)',n:$('q_notes').value};
   $('qsheet').innerHTML=({d1:q1,d2:q2,d3:q3}[DZ()])(D)}
-async function qOut(kind){
-  const unnamed=PR.some(p=>{const o=pCalc(p);return o.ok&&!o.item});
-  if(!Q||unnamed||!$('q_cust').value.trim()||!seller().name.trim())return msg('err',errs([unnamed?'Give every product a name, or remove the ones you do not need.':'Enter at least one product with a price, the customer name and your business name (under Seller details) first.']));
-  try{const c=await html2canvas($('qsheet'),{scale:2,backgroundColor:'#fff'}),base=($('q_ref').value||'quote').replace(/[^\w.-]+/g,'_');
-    if(kind==='img')c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'.png';a.click()});
-    else{const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let w=190,h=c.height*w/c.width;if(h>277){h=277;w=c.width*277/c.height}p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);p.save(base+'.pdf')}
-    store.set('qcount',(store.get('qcount',0))+1);$('q_ref').value=`QT-${new Date().getFullYear()}-${String(store.get('qcount',0)+1).padStart(3,'0')}`;qSheet()}
-  catch(x){msg('err',errs([x.message]))}}
+function qCheck(){const unnamed=PR.some(p=>{const o=pCalc(p);return o.ok&&!o.item});
+  if(!Q||unnamed||!$('q_cust').value.trim()||!seller().name.trim()){msg('err',errs([unnamed?'Give every product a name, or remove the ones you do not need.':'Enter at least one product with a price, the customer name and your business name (under Seller details) first.']));return false}return true}
+function qBump(){store.set('qcount',(store.get('qcount',0))+1);$('q_ref').value=`QT-${new Date().getFullYear()}-${String(store.get('qcount',0)+1).padStart(3,'0')}`;qSheet()}
+const qBase=()=>($('q_ref').value||'quote').replace(/[^\w.-]+/g,'_');
+async function qOut(kind,share){if(!qCheck())return;try{if(share){if(await shareDoc('qsheet',qBase(),kind,'Quotation '+$('q_ref').value))qBump()}else{dl(await mkFile('qsheet',qBase(),kind));qBump()}}catch(x){msg('err',errs([x.message]))}}
 $('q_code').innerHTML=REF.vat_codes.map(c=>`<option value="${c.code}">${c.code} – ${c.name.replace('_','-')}</option>`).join('');
 $('q_ref').value=`QT-${new Date().getFullYear()}-${String(store.get('qcount',0)+1).padStart(3,'0')}`;
 $('q_kind').onchange=qLoad;$('q_add').onclick=()=>qRow('','v','');$('q_rmp').onclick=rmP;
 ['input','change'].forEach(ev=>$('tab-quo').addEventListener(ev,quote));
 $('q_chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='q_addp')addP();else if(b.dataset.i!==undefined)selP(+b.dataset.i)});
-$('q_pdf').onclick=()=>qOut('pdf');$('q_img').onclick=()=>qOut('img');
+$('q_pdf').onclick=()=>qOut('pdf');$('q_img').onclick=()=>qOut('img');$('q_shpdf').onclick=()=>qOut('pdf',1);$('q_shimg').onclick=()=>qOut('img',1);
 $('q_inv').onclick=()=>{if(!Q)return;
   for(const it of Q.items){let tr=[...document.querySelectorAll('#rows tr')].find(r=>!r.querySelector('.pn').value&&!r.querySelector('.q').value&&!r.querySelector('.u').value);
     if(!tr){if($('rows').children.length>=MAXL){msg('err',errs([`The invoice holds up to ${MAXL} lines, so some products were not added.`]));break}addRow();tr=$('rows').lastElementChild}
